@@ -9,7 +9,9 @@
     "typecheck": "vue-tsc -b --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "lint": "eslint . --ext .vue,.js,.ts,.tsx --fix",
+    "lint:check": "eslint . --ext .vue,.js,.ts,.tsx"
   },
   "dependencies": {
     "vue": "^3.5.13"
@@ -18,8 +20,12 @@
     "@tailwindcss/vite": "^4.3.3",
     "@types/jsdom": "^30.0.0",
     "@vitejs/plugin-vue": "^5.2.1",
+    "@vue/eslint-config-prettier": "^10.2.0",
+    "@vue/eslint-config-typescript": "^14.9.0",
     "@vue/test-utils": "^2.4.11",
     "@vue/tsconfig": "^0.9.1",
+    "eslint": "^10.8.1",
+    "eslint-plugin-vue": "^10.10.0",
     "jsdom": "^29.1.1",
     "tailwindcss": "^4.3.3",
     "typescript": "~5.8.0",
