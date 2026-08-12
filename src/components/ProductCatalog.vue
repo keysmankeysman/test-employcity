@@ -41,7 +41,10 @@ const emit = defineEmits<{
         {{ category.name }}
       </button>
 
-      <ul v-if="expandedGroups[category.id]" class="m-0 list-none p-0">
+      <ul
+        v-if="expandedGroups[category.id]"
+        class="m-0 list-none p-0"
+      >
         <ProductCard
           v-for="product in category.products"
           :key="product.key"

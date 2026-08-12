@@ -24,9 +24,17 @@ const formattedTotal = computed(() =>
       Корзина
     </h2>
 
-    <p v-if="!cart.length" class="m-0 px-3 py-6 text-slate-400 sm:px-4">Корзина пуста</p>
+    <p
+      v-if="!cart.length"
+      class="m-0 px-3 py-6 text-slate-400 sm:px-4"
+    >
+      Корзина пуста
+    </p>
 
-    <ul v-else class="m-0 list-none p-0">
+    <ul
+      v-else
+      class="m-0 list-none p-0"
+    >
       <li
         v-for="item in cart"
         :key="item.key"
@@ -48,7 +56,7 @@ const formattedTotal = computed(() =>
             type="number"
             min="1"
             class="w-14 rounded border border-slate-300 px-1.5 py-1 text-sm"
-          />
+          >
           <span class="ml-auto font-semibold">
             ₽ {{ formatPrice(convertUsdToRub(item.priceUsd)) }}
           </span>

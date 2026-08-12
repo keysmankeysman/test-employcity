@@ -33,7 +33,7 @@ const {
           type="number"
           min="1"
           class="w-[4.5rem] rounded border border-slate-300 px-2 py-1.5 text-sm"
-        />
+        >
         <span class="text-slate-500">₽</span>
       </label>
 
