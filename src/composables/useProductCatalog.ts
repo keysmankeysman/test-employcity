@@ -14,16 +14,18 @@ export interface ProductCatalogApi {
   categories: ComputedRef<Category[]>
   expandedGroups: Record<number, boolean>
   isLoading: Ref<boolean>
+  loadError: Ref<string | null>
   loadNames: () => Promise<void>
-  loadGoods: () => Promise<void>
+  loadGoods: (previousRubByKey?: Record<string, number>) => Promise<void>
   toggleGroup: (groupId: number) => void
   getGroupName: (groupId: number) => string
-  getProductKeys: () => string[]
+  getDisplayedRubPrices: () => Record<string, number>
 }
 
 interface ProductCatalogOptions {
   convertUsdToRub: (usdPrice: number) => number
-  markPriceChange: (key: string, oldUsd: number, newUsd: number) => void
+  /** Подсветка по отображаемой цене в рублях */
+  markPriceChange: (key: string, oldRub: number, newRub: number) => void
 }
 
 /** Каталог: загрузка JSON, группы, раскрытие секций */
@@ -32,6 +34,7 @@ export function useProductCatalog(options: ProductCatalogOptions): ProductCatalo
   const goods = ref<GoodItem[]>([])
   const expandedGroups = reactive<Record<number, boolean>>({})
   const isLoading = ref(false)
+  const loadError = ref<string | null>(null)
 
   function getProductName(groupId: number, productId: number): string {
     const group = names.value[String(groupId)]
@@ -41,6 +44,12 @@ export function useProductCatalog(options: ProductCatalogOptions): ProductCatalo
 
   function getGroupName(groupId: number): string {
     return names.value[String(groupId)]?.G ?? `Группа ${groupId}`
+  }
+
+  function getDisplayedRubPrices(): Record<string, number> {
+    return Object.fromEntries(
+      goods.value.map((item) => [productKey(item.G, item.T), options.convertUsdToRub(item.C)]),
+    )
   }
 
   const categories = computed<Category[]>(() => {
@@ -68,25 +77,43 @@ export function useProductCatalog(options: ProductCatalogOptions): ProductCatalo
 
   async function loadNames(): Promise<void> {
     if (Object.keys(names.value).length) return
-    const response = await fetch('/names.json')
-    names.value = (await response.json()) as NamesMap
+    try {
+      const response = await fetch('/names.json')
+      if (!response.ok) {
+        throw new Error(`Не удалось загрузить названия (${response.status})`)
+      }
+      names.value = (await response.json()) as NamesMap
+      loadError.value = null
+    } catch (error) {
+      loadError.value =
+        error instanceof Error ? error.message : 'Ошибка загрузки названий товаров'
+      throw error
+    }
   }
 
-  async function loadGoods(): Promise<void> {
+  async function loadGoods(previousRubByKey?: Record<string, number>): Promise<void> {
     isLoading.value = true
     try {
       const response = await fetch(`/data.json?_=${Date.now()}`)
+      if (!response.ok) {
+        throw new Error(`Не удалось загрузить товары (${response.status})`)
+      }
+
       const data = (await response.json()) as DataResponse
+      if (!data.Success) {
+        throw new Error(data.Error || 'Сервер вернул ошибку при загрузке товаров')
+      }
+
       const incoming = data.Value?.Goods ?? []
 
-      const previousPrices = Object.fromEntries(
-        goods.value.map((item) => [productKey(item.G, item.T), item.C]),
-      )
-
-      for (const item of incoming) {
-        const key = productKey(item.G, item.T)
-        if (previousPrices[key] !== undefined) {
-          options.markPriceChange(key, previousPrices[key], item.C)
+      // Подсветка по отображаемой цене в ₽ (курс × C), а не только по USD
+      if (previousRubByKey) {
+        for (const item of incoming) {
+          const key = productKey(item.G, item.T)
+          const oldRub = previousRubByKey[key]
+          if (oldRub === undefined) continue
+          const newRub = options.convertUsdToRub(item.C)
+          options.markPriceChange(key, oldRub, newRub)
         }
       }
 
@@ -97,6 +124,11 @@ export function useProductCatalog(options: ProductCatalogOptions): ProductCatalo
           expandedGroups[category.id] = category.id === 1 || category.id === 10
         }
       }
+
+      loadError.value = null
+    } catch (error) {
+      loadError.value =
+        error instanceof Error ? error.message : 'Ошибка загрузки списка товаров'
     } finally {
       isLoading.value = false
     }
@@ -107,20 +139,17 @@ export function useProductCatalog(options: ProductCatalogOptions): ProductCatalo
     expandedGroups[groupId] = !expandedGroups[groupId]
   }
 
-  function getProductKeys(): string[] {
-    return goods.value.map((item) => productKey(item.G, item.T))
-  }
-
   return {
     names,
     goods,
     categories,
     expandedGroups,
     isLoading,
+    loadError,
     loadNames,
     loadGoods,
     toggleGroup,
     getGroupName,
-    getProductKeys,
+    getDisplayedRubPrices,
   }
 }

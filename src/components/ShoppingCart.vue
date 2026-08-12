@@ -11,16 +11,28 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   removeFromCart: [key: string]
+  setQuantity: [key: string, value: number]
 }>()
 
 const formattedTotal = computed(() =>
   formatPrice(props.totalCost, { minimumFractionDigits: 2 }),
 )
+
+function onQuantityInput(key: string, event: Event): void {
+  const target = event.target as HTMLInputElement
+  emit('setQuantity', key, target.valueAsNumber)
+}
 </script>
 
 <template>
-  <section class="overflow-hidden rounded-lg bg-white shadow-sm lg:sticky lg:top-4">
-    <h2 class="m-0 border-b border-slate-100 px-3 py-3 text-lg font-semibold sm:px-4 sm:py-4">
+  <section
+    class="overflow-hidden rounded-lg bg-white shadow-sm lg:sticky lg:top-4"
+    aria-labelledby="cart-title"
+  >
+    <h2
+      id="cart-title"
+      class="m-0 border-b border-slate-100 px-3 py-3 text-lg font-semibold sm:px-4 sm:py-4"
+    >
       Корзина
     </h2>
 
@@ -50,12 +62,20 @@ const formattedTotal = computed(() =>
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
-          <!-- two-way binding: количество связано с моделью корзины -->
+          <label
+            class="sr-only"
+            :for="`qty-${item.key}`"
+          >
+            Количество: {{ item.name }}
+          </label>
           <input
-            v-model.number="item.quantity"
+            :id="`qty-${item.key}`"
+            :value="item.quantity"
             type="number"
             min="1"
+            :max="item.stock"
             class="w-14 rounded border border-slate-300 px-1.5 py-1 text-sm"
+            @change="onQuantityInput(item.key, $event)"
           >
           <span class="ml-auto font-semibold">
             ₽ {{ formatPrice(convertUsdToRub(item.priceUsd)) }}
@@ -63,10 +83,11 @@ const formattedTotal = computed(() =>
           <button
             type="button"
             class="bg-transparent text-lg leading-none hover:opacity-70"
+            :aria-label="`Удалить ${item.name} из корзины`"
             title="Удалить"
             @click="emit('removeFromCart', item.key)"
           >
-            🗑
+            <span aria-hidden="true">🗑</span>
           </button>
         </div>
       </li>

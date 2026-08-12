@@ -15,7 +15,10 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <section class="overflow-hidden rounded-lg bg-white shadow-sm">
+  <section
+    class="overflow-hidden rounded-lg bg-white shadow-sm"
+    aria-label="Каталог товаров"
+  >
     <div
       v-for="category in categories"
       :key="category.id"
@@ -30,11 +33,14 @@ const emit = defineEmits<{
             : 'cursor-not-allowed text-slate-400'
         "
         :disabled="!category.products.length"
+        :aria-expanded="!!expandedGroups[category.id]"
+        :aria-controls="`category-products-${category.id}`"
         @click="emit('toggleGroup', category.id)"
       >
         <span
           class="inline-block text-[10px] transition-transform duration-200"
           :class="{ 'rotate-90': expandedGroups[category.id] }"
+          aria-hidden="true"
         >
           ▶
         </span>
@@ -43,6 +49,7 @@ const emit = defineEmits<{
 
       <ul
         v-if="expandedGroups[category.id]"
+        :id="`category-products-${category.id}`"
         class="m-0 list-none p-0"
       >
         <ProductCard

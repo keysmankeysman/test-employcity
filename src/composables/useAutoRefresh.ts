@@ -27,26 +27,33 @@ export function useAutoRefresh(options: AutoRefreshOptions): AutoRefreshApi {
     return `${countdownSec.value}:${ms}`
   })
 
+  let refreshTimer: ReturnType<typeof setInterval> | undefined
+  let countdownTimer: ReturnType<typeof setInterval> | undefined
+
   function resetCountdown(): void {
     countdownSec.value = 15
     countdownMs.value = 0
   }
 
+  function startRefreshTimer(): void {
+    if (refreshTimer !== undefined) clearInterval(refreshTimer)
+    refreshTimer = setInterval(() => {
+      void refreshNow()
+    }, REFRESH_INTERVAL_MS)
+  }
+
   async function refreshNow(): Promise<void> {
     await options.onRefresh()
     resetCountdown()
+    // Перезапускаем интервал, иначе клик на 10-й секунде
+    // оставит «тихий» автозапуск через оставшиеся ~5 с
+    startRefreshTimer()
   }
-
-  let refreshTimer: ReturnType<typeof setInterval> | undefined
-  let countdownTimer: ReturnType<typeof setInterval> | undefined
 
   onMounted(async () => {
     await options.onInit()
     resetCountdown()
-
-    refreshTimer = setInterval(() => {
-      void refreshNow()
-    }, REFRESH_INTERVAL_MS)
+    startRefreshTimer()
 
     countdownTimer = setInterval(() => {
       if (countdownMs.value > 0) {

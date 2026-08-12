@@ -30,12 +30,21 @@ const emit = defineEmits<{
           'bg-red-100 text-red-700': priceChange === 'up',
           'bg-green-100 text-green-700': priceChange === 'down',
         }"
+        :aria-label="
+          priceChange === 'up'
+            ? `Цена выросла: ${formatPrice(product.priceRub)} рублей`
+            : priceChange === 'down'
+              ? `Цена снизилась: ${formatPrice(product.priceRub)} рублей`
+              : `Цена: ${formatPrice(product.priceRub)} рублей`
+        "
       >
         ₽ {{ formatPrice(product.priceRub) }}
       </span>
       <button
         type="button"
-        class="rounded bg-sky-600 px-3.5 py-1.5 text-sm text-white hover:bg-sky-700"
+        class="rounded bg-sky-600 px-3.5 py-1.5 text-sm text-white hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-50"
+        :disabled="product.P < 1"
+        :aria-label="`Купить ${product.name}`"
         @click="emit('buy', product)"
       >
         Купить

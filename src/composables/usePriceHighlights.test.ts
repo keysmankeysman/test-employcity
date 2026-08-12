@@ -10,38 +10,37 @@ describe('usePriceHighlights', () => {
     vi.useRealTimers()
   })
 
-  it('помечает рост цены как up', () => {
+  it('помечает рост цены в рублях как up', () => {
     const { priceChanges, markPriceChange } = usePriceHighlights()
-    markPriceChange('1-1', 10, 12)
+    markPriceChange('1-1', 500, 720)
     expect(priceChanges['1-1']).toBe('up')
   })
 
-  it('помечает снижение цены как down', () => {
+  it('помечает снижение цены в рублях как down', () => {
     const { priceChanges, markPriceChange } = usePriceHighlights()
-    markPriceChange('1-1', 12, 10)
+    markPriceChange('1-1', 720, 500)
     expect(priceChanges['1-1']).toBe('down')
   })
 
   it('не меняет подсветку при одинаковой цене', () => {
     const { priceChanges, markPriceChange } = usePriceHighlights()
-    markPriceChange('1-1', 10, 10)
+    markPriceChange('1-1', 500, 500)
     expect(priceChanges['1-1']).toBeUndefined()
   })
 
   it('снимает подсветку через 3 секунды', () => {
     const { priceChanges, markPriceChange } = usePriceHighlights()
-    markPriceChange('1-1', 10, 15)
+    markPriceChange('1-1', 500, 800)
     expect(priceChanges['1-1']).toBe('up')
 
     vi.advanceTimersByTime(3000)
     expect(priceChanges['1-1']).toBeUndefined()
   })
 
-  it('подсвечивает все ключи при изменении курса', () => {
-    const { priceChanges, highlightByRateChange } = usePriceHighlights()
-    highlightByRateChange(['1-1', '2-3'], 50, 70)
-
+  it('красит рост даже если USD упал, а ₽ выросли (курс)', () => {
+    // было: 10$ × 50 = 500₽, стало: 9$ × 80 = 720₽
+    const { priceChanges, markPriceChange } = usePriceHighlights()
+    markPriceChange('1-1', 500, 720)
     expect(priceChanges['1-1']).toBe('up')
-    expect(priceChanges['2-3']).toBe('up')
   })
 })
