@@ -6,11 +6,9 @@ const MAX_RATE = 80
 export interface ExchangeRateApi {
   exchangeRate: Ref<number>
   convertUsdToRub: (usdPrice: number) => number
-  /** Случайный курс 20–80; возвращает пару старый/новый для подсветки */
   rollRandomRate: () => { oldRate: number; newRate: number }
 }
 
-/** Курс USD→RUB и конвертация цен */
 export function useExchangeRate(initialRate = 75): ExchangeRateApi {
   const exchangeRate = ref(initialRate)
 

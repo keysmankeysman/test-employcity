@@ -17,7 +17,6 @@ interface ShoppingCartOptions {
   getGroupName: (groupId: number) => string
 }
 
-/** Корзина: добавление, удаление, итоговая сумма */
 export function useShoppingCart(options: ShoppingCartOptions): ShoppingCartApi {
   const cart = ref<CartItem[]>([])
 
@@ -64,7 +63,6 @@ export function useShoppingCart(options: ShoppingCartOptions): ShoppingCartApi {
     item.quantity = clampQuantity(value, item.stock)
   }
 
-  /** После обновления каталога подтягиваем цену USD и остаток */
   function syncWithCatalog(goods: GoodItem[]): void {
     const byKey = Object.fromEntries(
       goods.map((item) => [productKey(item.G, item.T), item]),

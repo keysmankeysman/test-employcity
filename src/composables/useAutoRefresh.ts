@@ -10,14 +10,11 @@ export interface AutoRefreshApi {
 }
 
 interface AutoRefreshOptions {
-  /** Полный цикл обновления (курс + товары) */
   onRefresh: () => Promise<void>
-  /** Начальная загрузка до старта таймеров */
   onInit: () => Promise<void>
   isLoading: Ref<boolean>
 }
 
-/** Таймер автообновления раз в 15 с и обратный отсчёт */
 export function useAutoRefresh(options: AutoRefreshOptions): AutoRefreshApi {
   const countdownSec = ref(15)
   const countdownMs = ref(0)
@@ -45,8 +42,6 @@ export function useAutoRefresh(options: AutoRefreshOptions): AutoRefreshApi {
   async function refreshNow(): Promise<void> {
     await options.onRefresh()
     resetCountdown()
-    // Перезапускаем интервал, иначе клик на 10-й секунде
-    // оставит «тихий» автозапуск через оставшиеся ~5 с
     startRefreshTimer()
   }
 

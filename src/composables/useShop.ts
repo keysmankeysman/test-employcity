@@ -4,9 +4,6 @@ import { useProductCatalog } from './useProductCatalog'
 import { useShoppingCart } from './useShoppingCart'
 import { useAutoRefresh } from './useAutoRefresh'
 
-/**
- * Корневой composable витрины: связывает курс, каталог, корзину и автообновление.
- */
 export function useShop() {
   const { exchangeRate, convertUsdToRub, rollRandomRate } = useExchangeRate()
   const { priceChanges, markPriceChange } = usePriceHighlights()

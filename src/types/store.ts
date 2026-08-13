@@ -1,4 +1,3 @@
-/** Товар из data.json (узел Goods) */
 export interface GoodItem {
   B: boolean
   C: number
@@ -52,7 +51,6 @@ export interface CartItem {
   name: string
   groupName: string
   priceUsd: number
-  /** Доступный остаток (P) — лимит для quantity */
   stock: number
   quantity: number
 }

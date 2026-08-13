@@ -1,8 +1,3 @@
-/**
- * Форматирует число как цену в русской локали.
- * Дробные значения всегда с 2 знаками; целые — без дробной части,
- * если не задан minimumFractionDigits.
- */
 export function formatPrice(
   value: number,
   options?: { minimumFractionDigits?: number },

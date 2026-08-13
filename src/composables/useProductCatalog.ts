@@ -24,11 +24,9 @@ export interface ProductCatalogApi {
 
 interface ProductCatalogOptions {
   convertUsdToRub: (usdPrice: number) => number
-  /** Подсветка по отображаемой цене в рублях */
   markPriceChange: (key: string, oldRub: number, newRub: number) => void
 }
 
-/** Каталог: загрузка JSON, группы, раскрытие секций */
 export function useProductCatalog(options: ProductCatalogOptions): ProductCatalogApi {
   const names = ref<NamesMap>({})
   const goods = ref<GoodItem[]>([])
