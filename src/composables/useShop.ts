@@ -19,7 +19,6 @@ export function useShop() {
   })
 
   async function refreshCatalogAndRate(): Promise<void> {
-    // Снимок отображаемых ₽ до смены курса и перезагрузки JSON
     const previousRubByKey = catalog.getDisplayedRubPrices()
     rollRandomRate()
     await catalog.loadGoods(previousRubByKey)
@@ -32,7 +31,6 @@ export function useShop() {
         await catalog.loadNames()
         await catalog.loadGoods()
       } catch {
-        // сообщение уже в catalog.loadError
       }
     },
     onRefresh: refreshCatalogAndRate,

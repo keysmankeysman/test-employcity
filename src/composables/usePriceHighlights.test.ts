@@ -38,7 +38,6 @@ describe('usePriceHighlights', () => {
   })
 
   it('красит рост даже если USD упал, а ₽ выросли (курс)', () => {
-    // было: 10$ × 50 = 500₽, стало: 9$ × 80 = 720₽
     const { priceChanges, markPriceChange } = usePriceHighlights()
     markPriceChange('1-1', 500, 720)
     expect(priceChanges['1-1']).toBe('up')

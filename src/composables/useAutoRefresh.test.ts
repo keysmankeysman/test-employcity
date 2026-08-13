@@ -29,18 +29,15 @@ describe('useAutoRefresh', () => {
     await flushPromises()
     onRefresh.mockClear()
 
-    // прошло 10 секунд из 15
     await vi.advanceTimersByTimeAsync(10_000)
 
     await wrapper.get('button').trigger('click')
     await flushPromises()
     onRefresh.mockClear()
 
-    // ещё ~5 с от старого интервала — автообновления быть не должно
     await vi.advanceTimersByTimeAsync(5_000)
     expect(onRefresh).not.toHaveBeenCalled()
 
-    // полный новый цикл 15 с — должно сработать
     await vi.advanceTimersByTimeAsync(10_000)
     await flushPromises()
     expect(onRefresh).toHaveBeenCalledTimes(1)

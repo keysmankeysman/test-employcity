@@ -104,7 +104,6 @@ export function useProductCatalog(options: ProductCatalogOptions): ProductCatalo
 
       const incoming = data.Value?.Goods ?? []
 
-      // Подсветка по отображаемой цене в ₽ (курс × C), а не только по USD
       if (previousRubByKey) {
         for (const item of incoming) {
           const key = productKey(item.G, item.T)
