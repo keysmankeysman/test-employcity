@@ -85,7 +85,6 @@ export function useProductCatalog(options: ProductCatalogOptions): ProductCatalo
     } catch (error) {
       loadError.value =
         error instanceof Error ? error.message : 'Ошибка загрузки названий товаров'
-      throw error
     }
   }
 

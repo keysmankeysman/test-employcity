@@ -27,11 +27,8 @@ export function useShop() {
 
   const { countdownLabel, isLoading, refreshNow } = useAutoRefresh({
     onInit: async () => {
-      try {
-        await catalog.loadNames()
-        await catalog.loadGoods()
-      } catch {
-      }
+      await catalog.loadNames()
+      await catalog.loadGoods()
     },
     onRefresh: refreshCatalogAndRate,
     isLoading: catalog.isLoading,
